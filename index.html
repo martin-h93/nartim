@@ -43,12 +43,17 @@
         @keyframes rippleAnim{0%{width:20px;height:20px;opacity:1;border-color:rgba(255,255,255,0.9);box-shadow:0 0 10px rgba(255,255,255,0.5);}100%{width:120px;height:120px;opacity:0;border-color:rgba(255,255,255,0);box-shadow:0 0 25px rgba(255,255,255,0);}}
         .links-container{position:relative;z-index:2;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:34px;flex-wrap:wrap;background:rgba(0,0,0,0.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.06);padding:32px 48px;border-radius:28px;box-shadow:0 16px 40px rgba(0,0,0,0.65);transition:transform 0.1s ease-out,filter 0.1s ease-out,background 0.3s ease,border-color 0.3s ease,border-radius 0.3s ease,border 0.3s ease;max-width:100%;}
         .icon-link,.icon-link:hover,.icon-link:focus,.icon-link:active,.icon-link:visited{display:inline-block;text-decoration:none;outline:none!important;border:none!important;box-shadow:none!important;}
+        .icon-link{position:relative;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;}
         .icon-wrapper{position:relative;width:210px;height:210px;filter:var(--icon-filter);transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);}
         .icon-wrapper img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;border:none;outline:none!important;pointer-events:none;}
         .icon-hover{display:none;}
+        .icon-label{position:absolute;top:50%;left:calc(100% + 18px);transform:translateY(-50%);color:rgba(255,255,255,0.72);font-family:Inter,sans-serif;font-size:13px;font-weight:400;letter-spacing:0.08em;text-transform:lowercase;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 0.2s ease,transform 0.2s ease;}
         .icon-link:hover .icon-wrapper{transform:scale(1.25);}
         .icon-link:hover .icon-default{display:none;}
         .icon-link:hover .icon-hover{display:block;}
+        .icon-link:hover .icon-label{opacity:1;transform:translateY(-50%) translateX(2px);}
+        .icon-label{position:absolute;left:50%;top:calc(100% + 14px);transform:translate(-50%,4px);font-size:13px;line-height:1;letter-spacing:0.18em;text-transform:lowercase;color:rgba(255,255,255,0.78);font-weight:400;white-space:nowrap;opacity:0;transition:opacity 0.22s ease,transform 0.22s ease;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,0.5);}
+        .icon-link:hover .icon-label{opacity:1;transform:translate(-50%,0);}
         .idle-message{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(25px);z-index:9997;padding:24px 34px;color:rgba(210,190,255,0.95);background:rgba(10,5,20,0.82);border:1px solid rgba(180,120,255,0.25);font-family:monospace,monospace;font-size:20px;letter-spacing:0.8px;opacity:0;pointer-events:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 40px rgba(100,50,180,0.2),inset 0 0 25px rgba(100,50,180,0.08);transition:opacity 0.8s ease,transform 0.8s cubic-bezier(0.16,1,0.3,1),background 1s ease,color 1s ease;}
         .idle-prompt{color:rgba(255,255,255,0.35);margin-right:8px;}
         .idle-cursor{margin-left:3px;animation:idleBlink 1s steps(1) infinite;}
@@ -73,6 +78,7 @@
             .links-container{display:grid;grid-template-columns:repeat(2,1fr);justify-items:center;gap:20px;padding:24px;width:90%;max-width:360px;}
             .links-container a:last-child{grid-column:span 2;justify-self:center;}
             .icon-wrapper{width:110px;height:110px;}
+            .icon-label{left:calc(100% + 12px);font-size:11px;}
         }
         @media (max-width:600px){
             .idle-message{bottom:20px;max-width:calc(100vw - 32px);white-space:nowrap;font-size:16px;padding:18px 24px;}
@@ -107,30 +113,40 @@
                 <img src="./mail-icon.png" alt="" class="icon-default">
                 <img src="./mail-icon2.png" alt="" class="icon-hover">
             </div>
+            <span class="icon-label">mail</span>
+            <span class="icon-label">mail</span>
         </a>
         <a href="https://steamcommunity.com/id/nartim" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="Steam Profil">
             <div class="icon-wrapper">
                 <img src="./steam.png" alt="" class="icon-default">
                 <img src="./steam2.png" alt="" class="icon-hover">
             </div>
+            <span class="icon-label">steam</span>
+            <span class="icon-label">steam</span>
         </a>
         <a href="https://instagram.com/itsyaboimartin" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="Instagram Profil">
             <div class="icon-wrapper">
                 <img src="./instagram.png" alt="" class="icon-default">
                 <img src="./instagram2.png" alt="" class="icon-hover">
             </div>
+            <span class="icon-label">instagram</span>
+            <span class="icon-label">instagram</span>
         </a>
         <a href="https://letterboxd.com/nartim" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="Letterboxd Profil">
             <div class="icon-wrapper">
                 <img src="./letterboxd.png" alt="" class="icon-default">
                 <img src="./letterboxd2.png" alt="" class="icon-hover">
             </div>
+            <span class="icon-label">letterboxd</span>
+            <span class="icon-label">letterboxd</span>
         </a>
         <a href="https://open.spotify.com/user/martindergott" target="_blank" rel="noopener noreferrer" class="icon-link" aria-label="Spotify Profil">
             <div class="icon-wrapper">
                 <img src="./spotify.png" alt="" class="icon-default">
                 <img src="./spotify2.png" alt="" class="icon-hover">
             </div>
+            <span class="icon-label">spotify</span>
+            <span class="icon-label">spotify</span>
         </a>
     </div>
 

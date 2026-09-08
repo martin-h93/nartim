@@ -442,6 +442,12 @@
                                     deleteIdle(() => {
                                         if(specialMessageActive && !konamiUsedAfterSpecial && !konamiEverUsed){
                                             typeIdle("...konami");
+                                            clearTimeout(specialMessageTimer);
+                                            specialMessageTimer = setTimeout(() => {
+                                                if(specialMessageActive && currentSpecialTextState === 'konami-waiting' && !konamiUsedAfterSpecial && !konamiEverUsed){
+                                                    dismissSpecialIdleMessage();
+                                                }
+                                            }, TIMING_SPECIAL_TIMEOUT);
                                         }
                                     });
                                 }

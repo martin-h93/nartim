@@ -701,10 +701,23 @@
             if(specialMessageActive) return;
             clearTimeout(idleTimer); clearTimeout(idleTypingTimer);
             if(idleActive) leaveIdle();
-            idleTimer = setTimeout(() => enterIdle(), TIMING_IDLE_DELAY);
+            if(document.visibilityState === 'visible'){
+                idleTimer = setTimeout(() => enterIdle(), TIMING_IDLE_DELAY);
+            }
+        }
+
+        function handleVisibilityChange(){
+            if(document.visibilityState === 'visible'){
+                resetIdle();
+            }else{
+                clearTimeout(idleTimer);
+                clearTimeout(idleTypingTimer);
+                if(idleActive) leaveIdle();
+            }
         }
 
         ['mousemove', 'mousedown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(ev => window.addEventListener(ev, resetIdle, {passive: true}));
+        document.addEventListener('visibilitychange', handleVisibilityChange);
         resetIdle();
     </script>
 </body>

@@ -21,7 +21,7 @@
         @keyframes rainbowBg{0%{filter:hue-rotate(0deg) saturate(2) brightness(0.6);background-color:#ff0055;}25%{filter:hue-rotate(90deg) saturate(2.5) brightness(0.7);background-color:#00ff55;}50%{filter:hue-rotate(180deg) saturate(2) brightness(0.6);background-color:#0055ff;}75%{filter:hue-rotate(270deg) saturate(2.5) brightness(0.7);background-color:#ff00ff;}100%{filter:hue-rotate(360deg) saturate(2) brightness(0.6);background-color:#ff0055;}}
         @keyframes subtleRainbowRing{0%{border-color:hsla(0,70%,60%,0.9);background-color:hsla(0,70%,60%,0.15);box-shadow:0 0 25px hsla(0,70%,60%,0.6),inset 0 0 12px hsla(0,70%,60%,0.3);}33%{border-color:hsla(120,70%,60%,0.9);background-color:hsla(120,70%,60%,0.15);box-shadow:0 0 25px hsla(120,70%,60%,0.6),inset 0 0 12px hsla(120,70%,60%,0.3);}66%{border-color:hsla(240,70%,60%,0.9);background-color:hsla(240,70%,60%,0.15);box-shadow:0 0 25px hsla(240,70%,60%,0.6),inset 0 0 12px hsla(240,70%,60%,0.3);}100%{border-color:hsla(360,70%,60%,0.9);background-color:hsla(360,70%,60%,0.15);box-shadow:0 0 25px hsla(360,70%,60%,0.6),inset 0 0 12px hsla(360,70%,60%,0.3);}}
         html,body{width:100%;min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;}
-        body{background-size:500% 500%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:40px 16px;font-family:sans-serif;transition:background 1s ease,filter 2s ease;cursor:default;}
+        body{background-size:250% 250%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:40px 16px;font-family:sans-serif;transition:background 1s ease,filter 2s ease;cursor:default;}
         body.idle-mode{filter:saturate(0.72) brightness(0.82);}
         body.bit-8-mode{font-family:monospace,monospace!important;}
         body.bit-8-mode .links-container{border-radius:0!important;border:4px solid #fff!important;box-shadow:0 16px 40px rgba(0,0,0,0.65)!important;transition:transform 0.1s ease-out,filter 0.1s ease-out,background 0.3s ease,border-color 0.3s ease,border-radius 0s,border 0s;}
@@ -29,19 +29,19 @@
         body.bit-8-mode .custom-cursor{border-radius:0!important;}
         body.star-mode{animation:rainbowBg 1s linear infinite!important;}
         body.star-mode .links-container{border-color:#ff00ff!important;animation:rainbowChaos 0.2s linear infinite!important;}
-        #particleCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;}
-        #trailCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;}
-        .custom-cursor{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%);transition:width 0.25s cubic-bezier(0.16,1,0.3,1),height 0.25s cubic-bezier(0.16,1,0.3,1),background-color 0.2s ease,border 0.2s ease,backdrop-filter 0.2s ease;}
+        #particleCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;will-change:transform;}
+        #trailCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;will-change:transform;}
+        .custom-cursor{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%);will-change:transform;transition:width 0.25s cubic-bezier(0.16,1,0.3,1),height 0.25s cubic-bezier(0.16,1,0.3,1),background-color 0.2s ease,border 0.2s ease,backdrop-filter 0.2s ease;}
         .cursor-dot{width:6px;height:6px;background-color:rgba(255,255,255,0.95);box-shadow:0 0 12px rgba(255,255,255,0.95);}
         .cursor-ring{width:38px;height:38px;border:1.5px solid rgba(255,255,255,0.45);}
         body.hovering .cursor-dot{transform:translate(-50%,-50%) scale(0);}
-        body.hovering .cursor-ring{width:74px;height:74px;border-color:rgba(255,255,255,0.9);background-color:rgba(255,255,255,0.08);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 0 30px rgba(255,255,255,0.2),inset 0 0 15px rgba(255,255,255,0.15);}
+        body.hovering .cursor-ring{width:74px;height:74px;border-color:rgba(255,255,255,0.9);background-color:rgba(255,255,255,0.08);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);box-shadow:0 0 30px rgba(255,255,255,0.2),inset 0 0 15px rgba(255,255,255,0.15);}
         body.is-holding .cursor-dot{transform:translate(-50%,-50%) scale(2.2);background-color:rgba(255,255,255,1);box-shadow:0 0 25px rgba(255,255,255,1),0 0 50px rgba(255,255,255,0.5);}
-        body.is-holding .cursor-ring{width:22px;height:22px;border-color:rgba(255,255,255,0.9);background-color:rgba(255,255,255,0.2);backdrop-filter:blur(6px);}
+        body.is-holding .cursor-ring{width:22px;height:22px;border-color:rgba(255,255,255,0.9);background-color:rgba(255,255,255,0.2);backdrop-filter:blur(3px);}
         body.all-contained .cursor-ring{animation:subtleRainbowRing 3s linear infinite!important;}
         .click-ripple{position:fixed;top:0;left:0;width:20px;height:20px;border:1.5px solid rgba(255,255,255,0.8);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:10000;animation:rippleAnim 0.5s cubic-bezier(0.16,1,0.3,1) forwards;}
         @keyframes rippleAnim{0%{width:20px;height:20px;opacity:1;border-color:rgba(255,255,255,0.9);box-shadow:0 0 10px rgba(255,255,255,0.5);}100%{width:120px;height:120px;opacity:0;border-color:rgba(255,255,255,0);box-shadow:0 0 25px rgba(255,255,255,0);}}
-        .links-container{position:relative;z-index:2;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:34px;flex-wrap:wrap;background:rgba(0,0,0,0.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.06);padding:32px 48px;border-radius:28px;box-shadow:0 16px 40px rgba(0,0,0,0.65);transition:transform 0.1s ease-out,filter 0.1s ease-out,background 0.3s ease,border-color 0.3s ease,border-radius 0.3s ease,border 0.3s ease;max-width:100%;}
+        .links-container{position:relative;z-index:2;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:34px;flex-wrap:wrap;background:rgba(10,12,18,0.86);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,0.06);padding:32px 48px;border-radius:28px;box-shadow:0 16px 40px rgba(0,0,0,0.65);will-change:transform;transition:transform 0.1s ease-out,background 0.3s ease,border-color 0.3s ease,border-radius 0.3s ease,border 0.3s ease;max-width:100%;}
         .icon-link,.icon-link:hover,.icon-link:focus,.icon-link:active,.icon-link:visited{display:inline-block;text-decoration:none;outline:none!important;border:none!important;box-shadow:none!important;}
         .icon-link{position:relative;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;}
         .icon-wrapper{position:relative;width:210px;height:210px;filter:var(--icon-filter);transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);}
@@ -54,11 +54,11 @@
         .icon-link:hover .icon-label{opacity:1;transform:translateY(-50%) translateX(2px);}
         .icon-label{position:absolute;left:50%;top:calc(100% + 14px);transform:translate(-50%,4px);font-size:13px;line-height:1;letter-spacing:0.18em;text-transform:lowercase;color:rgba(255,255,255,0.78);font-weight:400;white-space:nowrap;opacity:0;transition:opacity 0.22s ease,transform 0.22s ease;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,0.5);}
         .icon-link:hover .icon-label{opacity:1;transform:translate(-50%,0);}
-        .idle-message{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(25px);z-index:9997;padding:24px 34px;color:rgba(210,190,255,0.95);background:rgba(10,5,20,0.82);border:1px solid rgba(180,120,255,0.25);font-family:monospace,monospace;font-size:20px;letter-spacing:0.8px;opacity:0;pointer-events:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 40px rgba(100,50,180,0.2),inset 0 0 25px rgba(100,50,180,0.08);transition:opacity 0.8s ease,transform 0.8s cubic-bezier(0.16,1,0.3,1),background 1s ease,color 1s ease;}
+        .idle-message{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(25px);z-index:9997;padding:24px 34px;color:rgba(210,190,255,0.95);background:rgba(10,5,20,0.88);border:1px solid rgba(180,120,255,0.25);font-family:monospace,monospace;font-size:20px;letter-spacing:0.8px;opacity:0;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 40px rgba(100,50,180,0.2),inset 0 0 25px rgba(100,50,180,0.08);transition:opacity 0.8s ease,transform 0.8s cubic-bezier(0.16,1,0.3,1),background 1s ease,color 1s ease;}
         .idle-prompt{color:rgba(255,255,255,0.35);margin-right:8px;}
         .idle-cursor{margin-left:3px;animation:idleBlink 1s steps(1) infinite;}
         @keyframes idleBlink{0%,50%{opacity:1;}51%,100%{opacity:0;}}
-        .achievement-message{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(25px);z-index:9997;padding:24px 34px;color:rgba(255,255,255,0.95);background:rgba(10,5,20,0.82);border:1px solid rgba(255,255,255,0.18);font-family:monospace,monospace;font-size:20px;letter-spacing:0.8px;opacity:0;pointer-events:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 40px rgba(255,255,255,0.12),inset 0 0 25px rgba(255,255,255,0.06);transition:opacity 0.4s ease,transform 0.4s cubic-bezier(0.16,1,0.3,1),background 0.4s ease,color 0.4s ease,border-color 0.4s ease,box-shadow 0.4s ease;}
+        .achievement-message{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(25px);z-index:9997;padding:24px 34px;color:rgba(255,255,255,0.95);background:rgba(10,5,20,0.88);border:1px solid rgba(255,255,255,0.18);font-family:monospace,monospace;font-size:20px;letter-spacing:0.8px;opacity:0;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 40px rgba(255,255,255,0.12),inset 0 0 25px rgba(255,255,255,0.06);transition:opacity 0.4s ease,transform 0.4s cubic-bezier(0.16,1,0.3,1),background 0.4s ease,color 0.4s ease,border-color 0.4s ease,box-shadow 0.4s ease;}
         .achievement-message.visible{opacity:1;transform:translateX(-50%) translateY(0);}
         .achievement-message.rainbow{animation:achievementRainbow 0.45s linear infinite;}
         @keyframes achievementRainbow{
@@ -166,6 +166,9 @@
         const TIMING_DELETE_SPEED = 40;
         const TIMING_TITLE_SPEED = 80;
         const TIMING_SPECIAL_TIMEOUT = 15000;
+        const TARGET_FPS = 60;
+        const FRAME_INTERVAL = 1000 / TARGET_FPS;
+        const BASE_FRAME_MS = 1000 / 144;
 
         let ac = null;
         function getAudioContext(){
@@ -240,10 +243,9 @@
 
         const cv = document.getElementById('particleCanvas'), ctx = cv.getContext('2d');
         let particles = [];
-        const maxParticles = 35;
-        const particlesPerClick = 24;
-        const clicksForParticleLimit = 40;
-        const maxTotalParticles = Math.ceil((maxParticles + particlesPerClick * clicksForParticleLimit) * 1.25);
+        const maxParticles = 24;
+        const particlesPerClick = 14;
+        const maxTotalParticles = 220;
 
         function isWhiteParticle(p){
             if(p.isGold) return false;
@@ -261,16 +263,23 @@
         }
 
         function addParticles(newParticles){
+            const capped = newParticles.slice(0, maxTotalParticles);
             const available = maxTotalParticles - particles.length;
-            if(available <= 0) removeParticlesForSpace(newParticles.length);
-            else if(newParticles.length > available) removeParticlesForSpace(newParticles.length - available);
-            particles.push(...newParticles);
+            if(available <= 0) removeParticlesForSpace(capped.length);
+            else if(capped.length > available) removeParticlesForSpace(capped.length - available);
+            particles.push(...capped);
         }
 
         function handleResize(){
-            cv.width = window.innerWidth; cv.height = window.innerHeight;
-            document.getElementById('trailCanvas').width = window.innerWidth;
-            document.getElementById('trailCanvas').height = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            cv.width = Math.floor(window.innerWidth * dpr);
+            cv.height = Math.floor(window.innerHeight * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const tcvEl = document.getElementById('trailCanvas');
+            tcvEl.width = Math.floor(window.innerWidth * dpr);
+            tcvEl.height = Math.floor(window.innerHeight * dpr);
+            tcvEl.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
         window.addEventListener('resize', handleResize);
@@ -285,69 +294,72 @@
                 }else{this.reset();}
             }
             reset(){
-                this.x = Math.random() * cv.width; this.y = Math.random() * cv.height;
+                this.x = Math.random() * window.innerWidth; this.y = Math.random() * window.innerHeight;
                 this.size = Math.random() * 4 + 1.5; this.speedY = -(Math.random() * 0.4 + 0.2);
                 this.speedX = (Math.random() - 0.5) * 0.3; this.opacity = Math.random() * 0.4 + 0.1; this.isBurst = false;
             }
-            update(){
+            update(dt){
                 if(this.isBurst){
-                    this.x += this.speedX; this.y += this.speedY; this.speedX *= 0.92; this.speedY *= 0.92;
+                    this.x += this.speedX * dt; this.y += this.speedY * dt;
+                    const damp = Math.pow(0.92, dt);
+                    this.speedX *= damp; this.speedY *= damp;
                     if(Math.abs(this.speedX) < 0.1 && Math.abs(this.speedY) < 0.1){
                         this.isBurst = false; this.speedY = -(Math.random() * 0.4 + 0.2); this.speedX = (Math.random() - 0.5) * 0.3;
                     }
                 }else if(this.isCoolingDown){
-                    this.x += this.speedX; this.y += this.speedY; this.speedX *= 0.96; this.speedY *= 0.96;
+                    this.x += this.speedX * dt; this.y += this.speedY * dt;
+                    const damp = Math.pow(0.96, dt);
+                    this.speedX *= damp; this.speedY *= damp;
                     if(Math.abs(this.speedX) <= 0.3 && Math.abs(this.speedY) <= 0.5){
                         this.isCoolingDown = false; this.speedY = -(Math.random() * 0.4 + 0.2); this.speedX = (Math.random() - 0.5) * 0.3;
                     }
                 }else if(!this.isHeartForm){
-                    this.y += this.speedY + scrollVel * 0.2; this.x += this.speedX;
+                    this.y += (this.speedY + scrollVel * 0.2) * dt; this.x += this.speedX * dt;
                 }
 
-                let dx = mouseX - this.x, dy = mouseY - this.y, dist = Math.sqrt(dx * dx + dy * dy);
+                let dx = mouseX - this.x, dy = mouseY - this.y, distSq = dx * dx + dy * dy;
                 if(document.body.classList.contains('is-holding')){
-                    if(dist > 5){this.x += (dx / dist) * 2.5; this.y += (dy / dist) * 2.5;}
-                }else if(dist < 120){
+                    if(distSq > 25){
+                        const dist = Math.sqrt(distSq);
+                        this.x += (dx / dist) * 2.5 * dt; this.y += (dy / dist) * 2.5 * dt;
+                    }
+                }else if(distSq < 14400){
+                    const dist = Math.sqrt(distSq) || 0.001;
                     let f = 1 - (dist / 120), a = Math.atan2(dy, dx);
-                    this.x -= Math.cos(a) * f * 3; this.y -= Math.sin(a) * f * 3;
+                    this.x -= Math.cos(a) * f * 3 * dt; this.y -= Math.sin(a) * f * 3 * dt;
                 }
 
-                if(this.y < -10){this.y = cv.height + 10; this.x = Math.random() * cv.width;}
-                if(this.y > cv.height + 10){this.y = -10; this.x = Math.random() * cv.width;}
-                if(this.x < -10 || this.x > cv.width + 10){this.x = Math.random() * cv.width;}
+                const w = window.innerWidth, h = window.innerHeight;
+                if(this.y < -10){this.y = h + 10; this.x = Math.random() * w;}
+                if(this.y > h + 10){this.y = -10; this.x = Math.random() * w;}
+                if(this.x < -10 || this.x > w + 10){this.x = Math.random() * w;}
             }
-            draw(){
+            draw(now){
                 ctx.beginPath();
                 if(document.body.classList.contains('bit-8-mode') || document.body.classList.contains('star-mode')){
                     ctx.rect(this.x - this.size, this.y - this.size, this.size * 2, this.size * 2);
                 }else{ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);}
                 let isStar = document.body.classList.contains('star-mode');
-                let dx = mouseX - this.x, dy = mouseY - this.y, dist = Math.sqrt(dx * dx + dy * dy);
-                let nearCursor = dist < 120 && !document.body.classList.contains('is-holding');
+                let dx = mouseX - this.x, dy = mouseY - this.y, distSq = dx * dx + dy * dy;
+                let nearCursor = distSq < 14400 && !document.body.classList.contains('is-holding');
                 if(isStar){
-                    let h = (Date.now() + this.x * 2) % 360;
-                    ctx.fillStyle = `hsla(${h}, 100%, 65%, ${this.opacity})`; ctx.shadowColor = `hsla(${h}, 100%, 50%, 0.9)`;
+                    let h = (now + this.x * 2) % 360;
+                    ctx.fillStyle = `hsla(${h}, 100%, 65%, ${this.opacity})`;
                 }else if(this.isGold){
-                    ctx.fillStyle = `rgba(255, 215, 0, ${this.opacity})`; ctx.shadowColor = 'rgba(255, 215, 0, 0.8)';
+                    ctx.fillStyle = `rgba(255, 215, 0, ${this.opacity})`;
                 }else if(this.isRainbow){
-                    let h = (Date.now() * 0.35 + this.x * 1.5 + this.y * 0.7) % 360;
-                    ctx.fillStyle = `hsla(${h}, 100%, 65%, ${this.opacity})`; ctx.shadowColor = `hsla(${h}, 100%, 50%, 0.9)`;
+                    let h = (now * 0.35 + this.x * 1.5 + this.y * 0.7) % 360;
+                    ctx.fillStyle = `hsla(${h}, 100%, 65%, ${this.opacity})`;
                 }else if(this.preservedColor){
-                    ctx.fillStyle = this.preservedColor; ctx.shadowColor = this.preservedColor;
+                    ctx.fillStyle = this.preservedColor;
                 }else if(nearCursor){
+                    const dist = Math.sqrt(distSq);
                     let glowAlpha = Math.min(1, this.opacity + (1 - dist / 120) * 0.6);
                     ctx.fillStyle = `rgba(255, 255, 255, ${glowAlpha})`;
-                    ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
-                    ctx.shadowBlur = 12;
-                    ctx.fill();
-                    ctx.shadowBlur = 0;
-                    return;
                 }else{
                     ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
-                    ctx.shadowColor = 'rgba(255, 255, 255, 0.3)';
                 }
-                ctx.shadowBlur = (document.body.classList.contains('bit-8-mode') || isStar) ? 0 : 8;
-                ctx.fill(); ctx.shadowBlur = 0;
+                ctx.fill();
             }
         }
 
@@ -361,7 +373,7 @@
 
         const tcv = document.getElementById('trailCanvas'), tctx = tcv.getContext('2d');
         let cursorHistory = [];
-        const maxHistory = 26, cursorDot = document.getElementById('cursorDot'), cursorRing = document.getElementById('cursorRing'), linksBox = document.getElementById('linksBox');
+        const maxHistory = 18, cursorDot = document.getElementById('cursorDot'), cursorRing = document.getElementById('cursorRing'), linksBox = document.getElementById('linksBox');
         let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2, ringX = mouseX, ringY = mouseY;
 
         window.addEventListener('mousemove', (e) => {
@@ -553,7 +565,7 @@
                 document.body.classList.remove('star-mode', 'bit-8-mode');
                 konamiStg = 0;
                 const heartExplosionParticles = [];
-                const particlesPerHeartExplosion = 35;
+                const particlesPerHeartExplosion = 24;
                 for(let i = 0; i < heartCount; i++){
                     const heart = particles.find(p => p.isHeartForm && p.heartIndex === i);
                     if(heart){
@@ -577,13 +589,25 @@
             }, 4000);
         }
 
-        function renderLoop(){
-            scrollVel *= 0.88; targetScale += (1 - targetScale) * 0.1; targetRotate *= 0.88;
-            currentScale += (targetScale - currentScale) * 0.15; currentRotate += (targetRotate - currentRotate) * 0.15;
-            linksBox.style.transform = `scale(${currentScale}) rotate(${currentRotate}deg)`;
-            let blur = Math.abs(scrollVel) * 0.15; linksBox.style.filter = blur > 0.5 ? `blur(${Math.min(blur, 4)}px)` : 'none';
+        let lastFrameTime = performance.now();
 
-            let vx = (mouseX - ringX) * 0.22, vy = (mouseY - ringY) * 0.22; ringX += vx; ringY += vy;
+        function renderLoop(now = performance.now()){
+            requestAnimationFrame(renderLoop);
+            const elapsed = now - lastFrameTime;
+            if(elapsed < FRAME_INTERVAL) return;
+            lastFrameTime = now - (elapsed % FRAME_INTERVAL);
+            const dt = Math.min(elapsed / BASE_FRAME_MS, 5);
+
+            scrollVel *= Math.pow(0.88, dt);
+            targetScale += (1 - targetScale) * (1 - Math.pow(0.9, dt));
+            targetRotate *= Math.pow(0.88, dt);
+            currentScale += (targetScale - currentScale) * (1 - Math.pow(0.85, dt));
+            currentRotate += (targetRotate - currentRotate) * (1 - Math.pow(0.85, dt));
+            linksBox.style.transform = `scale(${currentScale}) rotate(${currentRotate}deg)`;
+
+            const lerpFactor = 1 - Math.pow(0.78, dt);
+            let vx = (mouseX - ringX) * lerpFactor, vy = (mouseY - ringY) * lerpFactor;
+            ringX += vx; ringY += vy;
             let curVel = Math.sqrt(vx * vx + vy * vy), str = Math.min(curVel * 0.04, 0.5), ang = Math.atan2(vy, vx), sp = Math.abs(scrollVel) * 0.05;
 
             if(!document.body.classList.contains('is-holding')){
@@ -603,23 +627,28 @@
             cursorHistory.push({x: ringX, y: ringY});
             if(cursorHistory.length > maxHistory) cursorHistory.shift();
 
-            ctx.clearRect(0, 0, cv.width, cv.height);
+            const w = window.innerWidth, h = window.innerHeight;
+            ctx.clearRect(0, 0, w, h);
+            const heartLerp = 1 - Math.pow(0.975, dt);
             particles.forEach(p => {
-                if(p.isHeartForm){p.x += (p.targetX - p.x) * 0.025; p.y += (p.targetY - p.y) * 0.025;}
-                p.update(); p.draw();
+                if(p.isHeartForm){
+                    p.x += (p.targetX - p.x) * heartLerp;
+                    p.y += (p.targetY - p.y) * heartLerp;
+                }
+                p.update(dt); p.draw(now);
             });
 
-            tctx.clearRect(0, 0, tcv.width, tcv.height);
+            tctx.clearRect(0, 0, w, h);
             if(cursorHistory.length > 1){
                 tctx.beginPath(); tctx.moveTo(cursorHistory[0].x, cursorHistory[0].y);
                 for(let i = 1; i < cursorHistory.length; i++) tctx.lineTo(cursorHistory[i].x, cursorHistory[i].y);
                 let isStar = document.body.classList.contains('star-mode');
                 let grad = tctx.createLinearGradient(cursorHistory[0].x, cursorHistory[0].y, ringX, ringY);
                 if(isStar){
-                    let h = Date.now() % 360;
-                    grad.addColorStop(0, `hsla(${h}, 100%, 50%, 0)`);
-                    grad.addColorStop(0.5, `hsla(${(h + 60) % 360}, 100%, 50%, 0.5)`);
-                    grad.addColorStop(1, `hsla(${(h + 120) % 360}, 100%, 50%, 0.9)`);
+                    let hCol = now % 360;
+                    grad.addColorStop(0, `hsla(${hCol}, 100%, 50%, 0)`);
+                    grad.addColorStop(0.5, `hsla(${(hCol + 60) % 360}, 100%, 50%, 0.5)`);
+                    grad.addColorStop(1, `hsla(${(hCol + 120) % 360}, 100%, 50%, 0.9)`);
                 }else{
                     grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
                     grad.addColorStop(0.5, 'rgba(255, 255, 255, 0.15)');
@@ -628,11 +657,8 @@
                 tctx.strokeStyle = grad; tctx.lineWidth = Math.max(4, 48 - (cursorHistory.length * 1.5) + Math.abs(scrollVel));
                 tctx.lineCap = (document.body.classList.contains('bit-8-mode') || isStar) ? 'butt' : 'round';
                 tctx.lineJoin = (document.body.classList.contains('bit-8-mode') || isStar) ? 'miter' : 'round';
-                tctx.shadowBlur = (document.body.classList.contains('bit-8-mode') || isStar) ? 0 : 18;
-                tctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
-                tctx.stroke(); tctx.shadowBlur = 0;
+                tctx.stroke();
             }
-            requestAnimationFrame(renderLoop);
         }
 
         renderLoop();
@@ -659,7 +685,7 @@
         ];
 
         const pr = presets[Math.floor(Math.random() * presets.length)];
-        document.body.style.background = pr.g; document.body.style.backgroundSize = "500% 500%"; document.body.style.animation = pr.a;
+        document.body.style.background = pr.g; document.body.style.backgroundSize = "250% 250%"; document.body.style.animation = pr.a;
 
         let showCur = true, isTypedDone = false, charIdx = 0;
         function getFullStr(){

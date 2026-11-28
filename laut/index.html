@@ -1,1 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nartim.de/laut</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: linear-gradient(-45deg, #090e17, #150917, #130e21, #071217);
+            color: rgba(255, 255, 255, 0.9);
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(10, 12, 18, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 32px 28px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+        }
+        h1 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+        p.sub { font-size: 14px; color: rgba(255, 255, 255, 0.65); line-height: 1.5; margin-bottom: 24px; }
+        label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.55); margin-bottom: 8px; }
+        select, textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 15px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            outline: none;
+        }
+        select:focus, textarea:focus { border-color: rgba(255, 255, 255, 0.4); }
+        option { background: #0f121a; color: #fff; }
+        textarea { resize: vertical; min-height: 110px; }
+        .hp-field { display: none; }
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #fff;
+            color: #090e17;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .status { margin-top: 16px; font-size: 14px; text-align: center; line-height: 1.4; }
+        .status.ok { color: #34c759; }
+        .status.err { color: #ff3b30; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Zu laut?</h1>
+        <p class="sub">Schick mir hier anonym eine kurze Nachricht. Ich bekomme sie direkt aufs Handy und mache sofort leiser.</p>
 
+        <form id="noiseForm">
+            <label for="category">Was stört gerade?</label>
+            <select id="category">
+                <option value="Stimmen / Reden">Stimmen / Reden</option>
+                <option value="TV / Film">TV / Film</option>
+                <option value="Sonstiges">Sonstiges</option>
+            </select>
+
+            <label for="message">Nachricht</label>
+            <textarea id="message" maxlength="500" placeholder="z. B. Bass dröhnt gerade etwas durch die Decke..." required></textarea>
+
+            <input type="text" id="website" class="hp-field" autocomplete="off" tabindex="-1">
+
+            <button type="submit" id="submitBtn">Anonym senden</button>
+            <div class="status" id="statusMsg"></div>
+        </form>
+    </div>
+
+    <script>
+        const WORKER_URL = "DEINE-CLOUDFLARE-WORKER-URL";
+        const COOLDOWN_MS = 5 * 60 * 1000;
+
+        const form = document.getElementById("noiseForm");
+        const btn = document.getElementById("submitBtn");
+        const statusMsg = document.getElementById("statusMsg");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            statusMsg.textContent = "";
+            statusMsg.className = "status";
+
+            const lastSent = Number(localStorage.getItem("laut_last_sent") || 0);
+            if (Date.now() - lastSent < COOLDOWN_MS) {
+                statusMsg.textContent = "Du hast gerade erst eine Nachricht geschickt. Bitte warte kurz.";
+                statusMsg.classList.add("err");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Wird gesendet...";
+
+            try {
+                const res = await fetch(WORKER_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        category: document.getElementById("category").value,
+                        message: document.getElementById("message").value,
+                        website: document.getElementById("website").value
+                    })
+                });
+
+                if (!res.ok) throw new Error();
+
+                localStorage.setItem("laut_last_sent", String(Date.now()));
+                form.reset();
+                statusMsg.textContent = "Danke! Nachricht ist angekommen, ich kümmere mich darum.";
+                statusMsg.classList.add("ok");
+            } catch {
+                statusMsg.textContent = "Fehler beim Senden. Bitte gleich nochmal versuchen.";
+                statusMsg.classList.add("err");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Anonym senden";
+            }
+        });
+    </script>
+</body>
+</html>

@@ -11,24 +11,26 @@
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23090e17'/><text y='68' x='50' text-anchor='middle' font-size='54'>🔊</text></svg>">
     <title>nartim.de/laut</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        @keyframes lavaGradient1 { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes lavaGradient2 { 0% { background-position: 50% 0%; } 50% { background-position: 50% 100%; } 100% { background-position: 50% 0%; } }
+        @keyframes lavaGradient3 { 0% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } 100% { background-position: 0% 0%; } }
+        @keyframes lavaGradient4 { 0% { background-position: 100% 0%; } 50% { background-position: 0% 100%; } 100% { background-position: 100% 0%; } }
+        @keyframes idleBlink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
         body {
             min-height: 100vh;
             min-height: 100dvh;
-            background: linear-gradient(-45deg, #090e17, #150917, #130e21, #071217);
-            background-size: 300% 300%;
-            animation: gradientShift 16s ease infinite;
+            background: linear-gradient(-45deg, #090e17, #150917, #1f0b18, #130e21, #0a171c, #071217);
+            background-size: 250% 250%;
+            animation: lavaGradient1 32s ease infinite;
             color: rgba(255, 255, 255, 0.9);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 20px;
-        }
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            padding: 24px 16px;
         }
         .card {
             width: 100%;
@@ -38,7 +40,18 @@
             border-radius: 24px;
             padding: 32px 28px;
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .term-tag {
+            font-family: monospace, monospace;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.42);
+            margin-bottom: 10px;
+            letter-spacing: 0.02em;
+        }
+        .term-cursor {
+            animation: idleBlink 1s steps(1) infinite;
         }
         .header-row {
             display: flex;
@@ -135,9 +148,9 @@
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: opacity 0.2s, transform 0.1s;
+            transition: opacity 0.2s, transform 0.12s ease;
         }
-        button:active:not(:disabled) { transform: scale(0.99); }
+        button:active:not(:disabled) { transform: scale(0.985); }
         button:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .btn-secondary {
@@ -170,6 +183,7 @@
 </head>
 <body>
     <div class="card">
+        <div class="term-tag">martin@nartim:~/laut$ <span class="term-cursor">_</span></div>
         <div class="header-row">
             <h1>Zu laut?</h1>
             <div class="status-badge" id="statusBadge">
@@ -184,7 +198,6 @@
             <select id="category">
                 <option value="Stimmen / Reden">Stimmen / Reden</option>
                 <option value="TV / Film">TV / Film</option>
-                <option value="Sonstiges">Musik</option>
                 <option value="Sonstiges">Sonstiges</option>
             </select>
 
@@ -226,6 +239,23 @@
     </div>
 
     <script>
+        const presets = [
+            { g: "linear-gradient(-45deg, #090e17, #150917, #1f0b18, #130e21, #0a171c, #071217)", a: "lavaGradient1 32s ease infinite" },
+            { g: "linear-gradient(135deg, #021a10, #052e16, #022c22, #01120c, #091c14)", a: "lavaGradient2 28s ease infinite" },
+            { g: "linear-gradient(45deg, #12081c, #240a1d, #1a0f2b, #0c0817, #1a0711)", a: "lavaGradient3 35s ease infinite" },
+            { g: "linear-gradient(-135deg, #07141a, #0d1e26, #161026, #1f0d1e, #0d0914)", a: "lavaGradient4 30s ease infinite" },
+            { g: "linear-gradient(60deg, #020c14, #081d1c, #140d24, #210815, #0a1212)", a: "lavaGradient1 26s ease infinite" },
+            { g: "linear-gradient(-60deg, #17070e, #260d1b, #190a26, #09121a, #04100c)", a: "lavaGradient2 34s ease infinite" },
+            { g: "linear-gradient(90deg, #0a1412, #18091a, #290e1b, #121029, #050b12)", a: "lavaGradient3 38s ease infinite" },
+            { g: "linear-gradient(0deg, #070b14, #120917, #1f0e1c, #0e1c17, #03080d)", a: "lavaGradient4 29s ease infinite" },
+            { g: "linear-gradient(-30deg, #0f0817, #1c0d12, #0a1a14, #120f26, #06090f)", a: "lavaGradient1 31s ease infinite" },
+            { g: "linear-gradient(120deg, #051412, #10081c, #260b14, #0b1721, #080c12)", a: "lavaGradient2 33s ease infinite" }
+        ];
+        const chosenPreset = presets[Math.floor(Math.random() * presets.length)];
+        document.body.style.background = chosenPreset.g;
+        document.body.style.backgroundSize = "250% 250%";
+        document.body.style.animation = chosenPreset.a;
+
         const WORKER_URL = "https://laut-mauritius.martinhoelters93.workers.dev/";
         const COOLDOWN_MS = 5 * 60 * 1000;
         const ADMIN_STORAGE_KEY = "laut_admin_token";
@@ -248,7 +278,6 @@
         let isFormActive = false;
         let cooldownInterval = null;
 
-        // Gespeichertes Admin-Token laden
         const savedToken = localStorage.getItem(ADMIN_STORAGE_KEY);
         if (savedToken) {
             adminSecretInput.value = savedToken;
@@ -269,7 +298,6 @@
             }
         });
 
-        // Zeichenzähler
         function updateCharCounter() {
             const len = messageInput.value.length;
             charCounter.textContent = `${len} / 500`;
@@ -331,7 +359,7 @@
                 statusBadgeText.textContent = "Pausiert";
                 btn.disabled = true;
                 btn.textContent = "Aktuell pausiert";
-                statusMsg.textContent = "Das Formular ist aktuell pausiert.";
+                statusMsg.textContent = "Gerade ist Ruhezeit / nichts geplant – das Formular ist aktuell pausiert.";
                 statusMsg.className = "status muted";
             } else {
                 statusBadge.classList.add("active");

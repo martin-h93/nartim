@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e17">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Zu laut?">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23090e17'/><text y='68' x='50' text-anchor='middle' font-size='54'>🔊</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23090e17'/><text y='68' x='50' text-anchor='middle' font-size='54'>🔊</text></svg>">
     <title>nartim.de/laut</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -10,12 +16,19 @@
             min-height: 100vh;
             min-height: 100dvh;
             background: linear-gradient(-45deg, #090e17, #150917, #130e21, #071217);
+            background-size: 300% 300%;
+            animation: gradientShift 16s ease infinite;
             color: rgba(255, 255, 255, 0.9);
-            font-family: sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
         .card {
             width: 100%;
@@ -25,8 +38,44 @@
             border-radius: 24px;
             padding: 32px 28px;
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(12px);
         }
-        h1 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        h1 { font-size: 20px; font-weight: 600; }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.65);
+            white-space: nowrap;
+        }
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .status-badge.active {
+            background: rgba(52, 199, 89, 0.12);
+            border-color: rgba(52, 199, 89, 0.3);
+            color: #34c759;
+        }
+        .status-badge.active .status-dot {
+            background: #34c759;
+            box-shadow: 0 0 8px rgba(52, 199, 89, 0.7);
+        }
         p.sub { font-size: 14px; color: rgba(255, 255, 255, 0.65); line-height: 1.5; margin-bottom: 24px; }
         label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.55); margin-bottom: 8px; }
         select, textarea, input[type="password"] {
@@ -40,10 +89,41 @@
             padding: 12px 14px;
             margin-bottom: 18px;
             outline: none;
+            transition: border-color 0.2s;
+        }
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 40px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.6)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            cursor: pointer;
         }
         select:focus, textarea:focus, input[type="password"]:focus { border-color: rgba(255, 255, 255, 0.4); }
         option { background: #0f121a; color: #fff; }
-        textarea { resize: vertical; min-height: 110px; }
+        .textarea-wrap {
+            position: relative;
+            margin-bottom: 18px;
+        }
+        .textarea-wrap textarea {
+            resize: vertical;
+            min-height: 115px;
+            margin-bottom: 0;
+            padding-bottom: 28px;
+        }
+        .char-counter {
+            position: absolute;
+            right: 12px;
+            bottom: 8px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            pointer-events: none;
+            font-variant-numeric: tabular-nums;
+        }
+        .char-counter.near-limit {
+            color: #ff9f0a;
+        }
         .hp-field { display: none; }
         button {
             width: 100%;
@@ -55,8 +135,9 @@
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: opacity 0.2s;
+            transition: opacity 0.2s, transform 0.1s;
         }
+        button:active:not(:disabled) { transform: scale(0.99); }
         button:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .btn-secondary {
@@ -66,12 +147,36 @@
         .status { margin-top: 16px; font-size: 14px; text-align: center; line-height: 1.4; }
         .status.ok { color: #34c759; }
         .status.err { color: #ff3b30; }
+        .status.muted { color: rgba(255, 255, 255, 0.55); }
         #adminBox { display: none; margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        .remember-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: -10px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.65);
+            cursor: pointer;
+            user-select: none;
+        }
+        .remember-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #fff;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
     <div class="card">
-        <h1>Zu laut?</h1>
+        <div class="header-row">
+            <h1>Zu laut?</h1>
+            <div class="status-badge" id="statusBadge">
+                <span class="status-dot"></span>
+                <span id="statusBadgeText">Prüfe...</span>
+            </div>
+        </div>
         <p class="sub">Schick mir hier anonym eine kurze Nachricht. Ich bekomme sie direkt aufs Handy und mache sofort leiser.</p>
 
         <form id="noiseForm">
@@ -83,7 +188,10 @@
             </select>
 
             <label for="message">Nachricht</label>
-            <textarea id="message" maxlength="500" placeholder="z. B. Bass dröhnt gerade etwas durch die Decke..." required></textarea>
+            <div class="textarea-wrap">
+                <textarea id="message" maxlength="500" placeholder="z. B. Bass dröhnt gerade etwas durch die Decke..." required></textarea>
+                <span class="char-counter" id="charCounter">0 / 500</span>
+            </div>
 
             <input type="text" id="website" class="hp-field" autocomplete="off" tabindex="-1">
 
@@ -94,6 +202,11 @@
         <div id="adminBox">
             <label for="adminSecret">Admin-Token</label>
             <input type="password" id="adminSecret" placeholder="Token eingeben">
+
+            <label class="remember-row" for="rememberToken">
+                <input type="checkbox" id="rememberToken">
+                <span>Token auf diesem Gerät merken</span>
+            </label>
 
             <label for="durationSelect">Auto-Timer Dauer</label>
             <select id="durationSelect">
@@ -114,16 +227,55 @@
     <script>
         const WORKER_URL = "https://laut-mauritius.martinhoelters93.workers.dev/";
         const COOLDOWN_MS = 5 * 60 * 1000;
+        const ADMIN_STORAGE_KEY = "laut_admin_token";
 
         const form = document.getElementById("noiseForm");
         const btn = document.getElementById("submitBtn");
         const statusMsg = document.getElementById("statusMsg");
+        const statusBadge = document.getElementById("statusBadge");
+        const statusBadgeText = document.getElementById("statusBadgeText");
+        const messageInput = document.getElementById("message");
+        const charCounter = document.getElementById("charCounter");
         const adminBox = document.getElementById("adminBox");
+        const adminSecretInput = document.getElementById("adminSecret");
+        const rememberTokenCheckbox = document.getElementById("rememberToken");
         const startTimerBtn = document.getElementById("startTimerBtn");
         const stopTimerBtn = document.getElementById("stopTimerBtn");
         const adminStatus = document.getElementById("adminStatus");
 
         let currentActiveUntil = 0;
+        let isFormActive = false;
+        let cooldownInterval = null;
+
+        // Gespeichertes Admin-Token laden
+        const savedToken = localStorage.getItem(ADMIN_STORAGE_KEY);
+        if (savedToken) {
+            adminSecretInput.value = savedToken;
+            rememberTokenCheckbox.checked = true;
+        }
+
+        rememberTokenCheckbox.addEventListener("change", () => {
+            if (rememberTokenCheckbox.checked && adminSecretInput.value) {
+                localStorage.setItem(ADMIN_STORAGE_KEY, adminSecretInput.value);
+            } else {
+                localStorage.removeItem(ADMIN_STORAGE_KEY);
+            }
+        });
+
+        adminSecretInput.addEventListener("input", () => {
+            if (rememberTokenCheckbox.checked) {
+                localStorage.setItem(ADMIN_STORAGE_KEY, adminSecretInput.value);
+            }
+        });
+
+        // Zeichenzähler
+        function updateCharCounter() {
+            const len = messageInput.value.length;
+            charCounter.textContent = `${len} / 500`;
+            charCounter.classList.toggle("near-limit", len >= 450);
+        }
+        messageInput.addEventListener("input", updateCharCounter);
+        updateCharCounter();
 
         function updateAdminVisibility() {
             adminBox.style.display = window.location.hash === "#admin" ? "block" : "none";
@@ -138,19 +290,60 @@
             return h > 0 ? `${h}h ${m}min` : `${m}min`;
         }
 
+        function formatCooldownSeconds(ms) {
+            const totalSec = Math.max(1, Math.ceil(ms / 1000));
+            const m = Math.floor(totalSec / 60);
+            const s = String(totalSec % 60).padStart(2, "0");
+            return `${m}:${s}`;
+        }
+
+        function updateCooldownUI() {
+            const lastSent = Number(localStorage.getItem("laut_last_sent") || 0);
+            const remaining = COOLDOWN_MS - (Date.now() - lastSent);
+
+            if (remaining > 0 && isFormActive) {
+                btn.disabled = true;
+                btn.textContent = `Wartezeit (${formatCooldownSeconds(remaining)})`;
+                if (!statusMsg.dataset.keepMessage) {
+                    statusMsg.textContent = `Nächste Nachricht möglich in ${formatCooldownSeconds(remaining)} Min.`;
+                    statusMsg.className = "status muted";
+                }
+                if (!cooldownInterval) {
+                    cooldownInterval = setInterval(updateCooldownUI, 1000);
+                }
+                return true;
+            }
+
+            if (cooldownInterval) {
+                clearInterval(cooldownInterval);
+                cooldownInterval = null;
+            }
+            return false;
+        }
+
         function applyStateUI(isActive, activeUntil) {
+            isFormActive = isActive;
             currentActiveUntil = activeUntil || 0;
+
             if (!isActive) {
+                statusBadge.classList.remove("active");
+                statusBadgeText.textContent = "Pausiert";
                 btn.disabled = true;
                 btn.textContent = "Aktuell pausiert";
-                statusMsg.textContent = "Das Meldeformular ist gerade nicht aktiv.";
-                statusMsg.className = "status err";
+                statusMsg.textContent = "Gerade ist Ruhezeit / nichts geplant – das Formular ist aktuell pausiert.";
+                statusMsg.className = "status muted";
             } else {
-                btn.disabled = false;
-                btn.textContent = "Anonym senden";
-                if (!statusMsg.dataset.keepMessage) {
-                    statusMsg.textContent = "";
-                    statusMsg.className = "status";
+                statusBadge.classList.add("active");
+                statusBadgeText.textContent = "Erreichbar";
+
+                const inCooldown = updateCooldownUI();
+                if (!inCooldown) {
+                    btn.disabled = false;
+                    btn.textContent = "Anonym senden";
+                    if (!statusMsg.dataset.keepMessage) {
+                        statusMsg.textContent = "";
+                        statusMsg.className = "status";
+                    }
                 }
             }
 
@@ -170,7 +363,9 @@
                 const r = await fetch(WORKER_URL);
                 const info = await r.json();
                 applyStateUI(Boolean(info.active), Number(info.activeUntil || 0));
-            } catch {}
+            } catch {
+                statusBadgeText.textContent = "Offline";
+            }
         }
         refreshActiveState();
         setInterval(refreshActiveState, 30000);
@@ -181,10 +376,7 @@
             statusMsg.textContent = "";
             statusMsg.className = "status";
 
-            const lastSent = Number(localStorage.getItem("laut_last_sent") || 0);
-            if (Date.now() - lastSent < COOLDOWN_MS) {
-                statusMsg.textContent = "Du hast gerade erst eine Nachricht geschickt. Bitte warte kurz.";
-                statusMsg.classList.add("err");
+            if (updateCooldownUI()) {
                 return;
             }
 
@@ -197,16 +389,14 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         category: document.getElementById("category").value,
-                        message: document.getElementById("message").value,
+                        message: messageInput.value,
                         website: document.getElementById("website").value
                     })
                 });
 
                 if (res.status === 429) {
-                    statusMsg.textContent = "Zu viele Nachrichten in kurzer Zeit. Bitte warte ein paar Minuten.";
-                    statusMsg.className = "status err";
-                    btn.disabled = false;
-                    btn.textContent = "Anonym senden";
+                    localStorage.setItem("laut_last_sent", String(Date.now()));
+                    updateCooldownUI();
                     return;
                 }
 
@@ -214,9 +404,11 @@
 
                 localStorage.setItem("laut_last_sent", String(Date.now()));
                 form.reset();
+                updateCharCounter();
                 statusMsg.dataset.keepMessage = "1";
                 statusMsg.textContent = "Danke! Nachricht ist angekommen, ich kümmere mich darum.";
                 statusMsg.className = "status ok";
+                updateCooldownUI();
                 setTimeout(() => {
                     delete statusMsg.dataset.keepMessage;
                     refreshActiveState();
@@ -229,7 +421,10 @@
         });
 
         async function sendTimerCommand(hours) {
-            const secret = document.getElementById("adminSecret").value;
+            const secret = adminSecretInput.value;
+            if (rememberTokenCheckbox.checked && secret) {
+                localStorage.setItem(ADMIN_STORAGE_KEY, secret);
+            }
             adminStatus.textContent = "";
             adminStatus.className = "status";
             try {

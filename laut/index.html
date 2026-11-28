@@ -58,6 +58,11 @@
             transition: opacity 0.2s;
         }
         button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
         .status { margin-top: 16px; font-size: 14px; text-align: center; line-height: 1.4; }
         .status.ok { color: #34c759; }
         .status.err { color: #ff3b30; }
@@ -89,7 +94,19 @@
         <div id="adminBox">
             <label for="adminSecret">Admin-Token</label>
             <input type="password" id="adminSecret" placeholder="Token eingeben">
-            <button type="button" id="toggleBtn">Status umschalten</button>
+
+            <label for="durationSelect">Auto-Timer Dauer</label>
+            <select id="durationSelect">
+                <option value="2">2 Stunden</option>
+                <option value="4" selected>4 Stunden</option>
+                <option value="6">6 Stunden</option>
+                <option value="8">8 Stunden</option>
+            </select>
+
+            <div class="btn-row">
+                <button type="button" id="startTimerBtn">Timer starten</button>
+                <button type="button" id="stopTimerBtn" class="btn-secondary">Sofort aus</button>
+            </div>
             <div class="status" id="adminStatus"></div>
         </div>
     </div>
@@ -102,8 +119,11 @@
         const btn = document.getElementById("submitBtn");
         const statusMsg = document.getElementById("statusMsg");
         const adminBox = document.getElementById("adminBox");
-        const toggleBtn = document.getElementById("toggleBtn");
+        const startTimerBtn = document.getElementById("startTimerBtn");
+        const stopTimerBtn = document.getElementById("stopTimerBtn");
         const adminStatus = document.getElementById("adminStatus");
+
+        let currentActiveUntil = 0;
 
         function updateAdminVisibility() {
             adminBox.style.display = window.location.hash === "#admin" ? "block" : "none";
@@ -111,27 +131,53 @@
         window.addEventListener("hashchange", updateAdminVisibility);
         updateAdminVisibility();
 
+        function formatRemaining(ms) {
+            const totalMin = Math.max(1, Math.ceil(ms / 60000));
+            const h = Math.floor(totalMin / 60);
+            const m = totalMin % 60;
+            return h > 0 ? `${h}h ${m}min` : `${m}min`;
+        }
+
+        function applyStateUI(isActive, activeUntil) {
+            currentActiveUntil = activeUntil || 0;
+            if (!isActive) {
+                btn.disabled = true;
+                btn.textContent = "Aktuell pausiert";
+                statusMsg.textContent = "Das Meldeformular ist gerade nicht aktiv.";
+                statusMsg.className = "status err";
+            } else {
+                btn.disabled = false;
+                btn.textContent = "Anonym senden";
+                if (!statusMsg.dataset.keepMessage) {
+                    statusMsg.textContent = "";
+                    statusMsg.className = "status";
+                }
+            }
+
+            if (window.location.hash === "#admin") {
+                if (isActive && currentActiveUntil > Date.now()) {
+                    adminStatus.textContent = `Status: AKTIV (noch ${formatRemaining(currentActiveUntil - Date.now())})`;
+                    adminStatus.className = "status ok";
+                } else {
+                    adminStatus.textContent = "Status: INAKTIV";
+                    adminStatus.className = "status err";
+                }
+            }
+        }
+
         async function refreshActiveState() {
             try {
                 const r = await fetch(WORKER_URL);
                 const info = await r.json();
-                if (info.active === false) {
-                    btn.disabled = true;
-                    btn.textContent = "Aktuell pausiert";
-                    statusMsg.textContent = "Das Meldeformular ist gerade nicht aktiv.";
-                    statusMsg.className = "status err";
-                } else {
-                    btn.disabled = false;
-                    btn.textContent = "Anonym senden";
-                    statusMsg.textContent = "";
-                    statusMsg.className = "status";
-                }
+                applyStateUI(Boolean(info.active), Number(info.activeUntil || 0));
             } catch {}
         }
         refreshActiveState();
+        setInterval(refreshActiveState, 30000);
 
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
+            delete statusMsg.dataset.keepMessage;
             statusMsg.textContent = "";
             statusMsg.className = "status";
 
@@ -160,17 +206,21 @@
 
                 localStorage.setItem("laut_last_sent", String(Date.now()));
                 form.reset();
+                statusMsg.dataset.keepMessage = "1";
                 statusMsg.textContent = "Danke! Nachricht ist angekommen, ich kümmere mich darum.";
-                statusMsg.classList.add("ok");
+                statusMsg.className = "status ok";
+                setTimeout(() => {
+                    delete statusMsg.dataset.keepMessage;
+                    refreshActiveState();
+                }, 5000);
             } catch {
                 statusMsg.textContent = "Fehler beim Senden. Bitte gleich nochmal versuchen.";
                 statusMsg.classList.add("err");
-            } finally {
                 await refreshActiveState();
             }
         });
 
-        toggleBtn.addEventListener("click", async () => {
+        async function sendTimerCommand(hours) {
             const secret = document.getElementById("adminSecret").value;
             adminStatus.textContent = "";
             adminStatus.className = "status";
@@ -178,17 +228,24 @@
                 const r = await fetch(WORKER_URL, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ action: "toggle", secret })
+                    body: JSON.stringify({ action: "set_timer", hours, secret })
                 });
                 const resData = await r.json();
                 if (!r.ok) throw new Error();
-                adminStatus.textContent = resData.active ? "Status: AKTIV" : "Status: INAKTIV";
-                adminStatus.classList.add("ok");
-                await refreshActiveState();
+                applyStateUI(Boolean(resData.active), Number(resData.activeUntil || 0));
             } catch {
                 adminStatus.textContent = "Token ungültig oder Fehler.";
-                adminStatus.classList.add("err");
+                adminStatus.className = "status err";
             }
+        }
+
+        startTimerBtn.addEventListener("click", () => {
+            const hours = Number(document.getElementById("durationSelect").value);
+            sendTimerCommand(hours);
+        });
+
+        stopTimerBtn.addEventListener("click", () => {
+            sendTimerCommand(0);
         });
     </script>
 </body>

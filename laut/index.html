@@ -198,6 +198,7 @@
             <select id="category">
                 <option value="Stimmen / Reden">Stimmen / Reden</option>
                 <option value="TV / Film">TV / Film</option>
+                <option value="TV / Film">Musik</option>
                 <option value="Sonstiges">Sonstiges</option>
             </select>
 
@@ -359,7 +360,7 @@
                 statusBadgeText.textContent = "Pausiert";
                 btn.disabled = true;
                 btn.textContent = "Aktuell pausiert";
-                statusMsg.textContent = "Gerade ist Ruhezeit / nichts geplant – das Formular ist aktuell pausiert.";
+                statusMsg.textContent = "Das Formular ist aktuell pausiert.";
                 statusMsg.className = "status muted";
             } else {
                 statusBadge.classList.add("active");

@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Zu laut?">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23090e17'/><text y='68' x='50' text-anchor='middle' font-size='54'>🔊</text></svg>">
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23090e17'/><text y='68' x='50' text-anchor='middle' font-size='54'>🔊</text></svg>">
-    <title>nartim.de/laut</title>
+    <title>martin@nartim:~/laut$</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         @keyframes lavaGradient1 { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
@@ -198,7 +198,7 @@
             <select id="category">
                 <option value="Stimmen / Reden">Stimmen / Reden</option>
                 <option value="TV / Film">TV / Film</option>
-                <option value="TV / Film">Musik</option>
+                <option value="Musik">Musik</option>
                 <option value="Sonstiges">Sonstiges</option>
             </select>
 
@@ -240,6 +240,36 @@
     </div>
 
     <script>
+        const TIMING_TITLE_SPEED = 80;
+        let showCur = true, isTypedDone = false, charIdx = 0;
+
+        function getFullTitleStr() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, "0");
+            const mm = String(now.getMinutes()).padStart(2, "0");
+            const ss = String(now.getSeconds()).padStart(2, "0");
+            return `[${hh}:${mm}:${ss}] martin@nartim:~/laut$ `;
+        }
+
+        function typeTitle() {
+            const fullStr = getFullTitleStr();
+            if (charIdx <= fullStr.length) {
+                document.title = fullStr.slice(0, charIdx) + (showCur ? "_" : " ");
+                charIdx++;
+                setTimeout(typeTitle, TIMING_TITLE_SPEED);
+            } else {
+                isTypedDone = true;
+            }
+        }
+
+        setTimeout(typeTitle, 300);
+        setInterval(() => {
+            showCur = !showCur;
+            if (isTypedDone) {
+                document.title = getFullTitleStr() + (showCur ? "_" : " ");
+            }
+        }, 1000);
+
         const presets = [
             { g: "linear-gradient(-45deg, #090e17, #150917, #1f0b18, #130e21, #0a171c, #071217)", a: "lavaGradient1 32s ease infinite" },
             { g: "linear-gradient(135deg, #021a10, #052e16, #022c22, #01120c, #091c14)", a: "lavaGradient2 28s ease infinite" },
@@ -474,12 +504,4 @@
 
         startTimerBtn.addEventListener("click", () => {
             const hours = Number(document.getElementById("durationSelect").value);
-            sendTimerCommand(hours);
-        });
-
-        stopTimerBtn.addEventListener("click", () => {
-            sendTimerCommand(0);
-        });
-    </script>
-</body>
-</html>
+            sendTimer

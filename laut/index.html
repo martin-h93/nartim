@@ -240,268 +240,284 @@
     </div>
 
     <script>
-        const TIMING_TITLE_SPEED = 80;
-        let showCur = true, isTypedDone = false, charIdx = 0;
+        document.addEventListener("DOMContentLoaded", () => {
+            const TIMING_TITLE_SPEED = 80;
+            let showCur = true, isTypedDone = false, charIdx = 0;
 
-        function getFullTitleStr() {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, "0");
-            const mm = String(now.getMinutes()).padStart(2, "0");
-            const ss = String(now.getSeconds()).padStart(2, "0");
-            return `[${hh}:${mm}:${ss}] martin@nartim:~/laut$ `;
-        }
-
-        function typeTitle() {
-            const fullStr = getFullTitleStr();
-            if (charIdx <= fullStr.length) {
-                document.title = fullStr.slice(0, charIdx) + (showCur ? "_" : " ");
-                charIdx++;
-                setTimeout(typeTitle, TIMING_TITLE_SPEED);
-            } else {
-                isTypedDone = true;
+            function getFullTitleStr() {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, "0");
+                const mm = String(now.getMinutes()).padStart(2, "0");
+                const ss = String(now.getSeconds()).padStart(2, "0");
+                return `[${hh}:${mm}:${ss}] martin@nartim:~/laut$ `;
             }
-        }
 
-        setTimeout(typeTitle, 300);
-        setInterval(() => {
-            showCur = !showCur;
-            if (isTypedDone) {
-                document.title = getFullTitleStr() + (showCur ? "_" : " ");
-            }
-        }, 1000);
-
-        const presets = [
-            { g: "linear-gradient(-45deg, #090e17, #150917, #1f0b18, #130e21, #0a171c, #071217)", a: "lavaGradient1 32s ease infinite" },
-            { g: "linear-gradient(135deg, #021a10, #052e16, #022c22, #01120c, #091c14)", a: "lavaGradient2 28s ease infinite" },
-            { g: "linear-gradient(45deg, #12081c, #240a1d, #1a0f2b, #0c0817, #1a0711)", a: "lavaGradient3 35s ease infinite" },
-            { g: "linear-gradient(-135deg, #07141a, #0d1e26, #161026, #1f0d1e, #0d0914)", a: "lavaGradient4 30s ease infinite" },
-            { g: "linear-gradient(60deg, #020c14, #081d1c, #140d24, #210815, #0a1212)", a: "lavaGradient1 26s ease infinite" },
-            { g: "linear-gradient(-60deg, #17070e, #260d1b, #190a26, #09121a, #04100c)", a: "lavaGradient2 34s ease infinite" },
-            { g: "linear-gradient(90deg, #0a1412, #18091a, #290e1b, #121029, #050b12)", a: "lavaGradient3 38s ease infinite" },
-            { g: "linear-gradient(0deg, #070b14, #120917, #1f0e1c, #0e1c17, #03080d)", a: "lavaGradient4 29s ease infinite" },
-            { g: "linear-gradient(-30deg, #0f0817, #1c0d12, #0a1a14, #120f26, #06090f)", a: "lavaGradient1 31s ease infinite" },
-            { g: "linear-gradient(120deg, #051412, #10081c, #260b14, #0b1721, #080c12)", a: "lavaGradient2 33s ease infinite" }
-        ];
-        const chosenPreset = presets[Math.floor(Math.random() * presets.length)];
-        document.body.style.background = chosenPreset.g;
-        document.body.style.backgroundSize = "250% 250%";
-        document.body.style.animation = chosenPreset.a;
-
-        const WORKER_URL = "https://laut-mauritius.martinhoelters93.workers.dev/";
-        const COOLDOWN_MS = 5 * 60 * 1000;
-        const ADMIN_STORAGE_KEY = "laut_admin_token";
-
-        const form = document.getElementById("noiseForm");
-        const btn = document.getElementById("submitBtn");
-        const statusMsg = document.getElementById("statusMsg");
-        const statusBadge = document.getElementById("statusBadge");
-        const statusBadgeText = document.getElementById("statusBadgeText");
-        const messageInput = document.getElementById("message");
-        const charCounter = document.getElementById("charCounter");
-        const adminBox = document.getElementById("adminBox");
-        const adminSecretInput = document.getElementById("adminSecret");
-        const rememberTokenCheckbox = document.getElementById("rememberToken");
-        const startTimerBtn = document.getElementById("startTimerBtn");
-        const stopTimerBtn = document.getElementById("stopTimerBtn");
-        const adminStatus = document.getElementById("adminStatus");
-
-        let currentActiveUntil = 0;
-        let isFormActive = false;
-        let cooldownInterval = null;
-
-        const savedToken = localStorage.getItem(ADMIN_STORAGE_KEY);
-        if (savedToken) {
-            adminSecretInput.value = savedToken;
-            rememberTokenCheckbox.checked = true;
-        }
-
-        rememberTokenCheckbox.addEventListener("change", () => {
-            if (rememberTokenCheckbox.checked && adminSecretInput.value) {
-                localStorage.setItem(ADMIN_STORAGE_KEY, adminSecretInput.value);
-            } else {
-                localStorage.removeItem(ADMIN_STORAGE_KEY);
-            }
-        });
-
-        adminSecretInput.addEventListener("input", () => {
-            if (rememberTokenCheckbox.checked) {
-                localStorage.setItem(ADMIN_STORAGE_KEY, adminSecretInput.value);
-            }
-        });
-
-        function updateCharCounter() {
-            const len = messageInput.value.length;
-            charCounter.textContent = `${len} / 500`;
-            charCounter.classList.toggle("near-limit", len >= 450);
-        }
-        messageInput.addEventListener("input", updateCharCounter);
-        updateCharCounter();
-
-        function updateAdminVisibility() {
-            adminBox.style.display = window.location.hash === "#admin" ? "block" : "none";
-        }
-        window.addEventListener("hashchange", updateAdminVisibility);
-        updateAdminVisibility();
-
-        function formatRemaining(ms) {
-            const totalMin = Math.max(1, Math.ceil(ms / 60000));
-            const h = Math.floor(totalMin / 60);
-            const m = totalMin % 60;
-            return h > 0 ? `${h}h ${m}min` : `${m}min`;
-        }
-
-        function formatCooldownSeconds(ms) {
-            const totalSec = Math.max(1, Math.ceil(ms / 1000));
-            const m = Math.floor(totalSec / 60);
-            const s = String(totalSec % 60).padStart(2, "0");
-            return `${m}:${s}`;
-        }
-
-        function updateCooldownUI() {
-            const lastSent = Number(localStorage.getItem("laut_last_sent") || 0);
-            const remaining = COOLDOWN_MS - (Date.now() - lastSent);
-
-            if (remaining > 0 && isFormActive) {
-                btn.disabled = true;
-                btn.textContent = `Wartezeit (${formatCooldownSeconds(remaining)})`;
-                if (!statusMsg.dataset.keepMessage) {
-                    statusMsg.textContent = `Nächste Nachricht möglich in ${formatCooldownSeconds(remaining)} Min.`;
-                    statusMsg.className = "status muted";
+            function typeTitle() {
+                const fullStr = getFullTitleStr();
+                if (charIdx <= fullStr.length) {
+                    document.title = fullStr.slice(0, charIdx) + (showCur ? "_" : " ");
+                    charIdx++;
+                    setTimeout(typeTitle, TIMING_TITLE_SPEED);
+                } else {
+                    isTypedDone = true;
                 }
-                if (!cooldownInterval) {
-                    cooldownInterval = setInterval(updateCooldownUI, 1000);
+            }
+
+            setTimeout(typeTitle, 300);
+            setInterval(() => {
+                showCur = !showCur;
+                if (isTypedDone) {
+                    document.title = getFullTitleStr() + (showCur ? "_" : " ");
                 }
-                return true;
+            }, 1000);
+
+            const presets = [
+                { g: "linear-gradient(-45deg, #090e17, #150917, #1f0b18, #130e21, #0a171c, #071217)", a: "lavaGradient1 32s ease infinite" },
+                { g: "linear-gradient(135deg, #021a10, #052e16, #022c22, #01120c, #091c14)", a: "lavaGradient2 28s ease infinite" },
+                { g: "linear-gradient(45deg, #12081c, #240a1d, #1a0f2b, #0c0817, #1a0711)", a: "lavaGradient3 35s ease infinite" },
+                { g: "linear-gradient(-135deg, #07141a, #0d1e26, #161026, #1f0d1e, #0d0914)", a: "lavaGradient4 30s ease infinite" },
+                { g: "linear-gradient(60deg, #020c14, #081d1c, #140d24, #210815, #0a1212)", a: "lavaGradient1 26s ease infinite" },
+                { g: "linear-gradient(-60deg, #17070e, #260d1b, #190a26, #09121a, #04100c)", a: "lavaGradient2 34s ease infinite" },
+                { g: "linear-gradient(90deg, #0a1412, #18091a, #290e1b, #121029, #050b12)", a: "lavaGradient3 38s ease infinite" },
+                { g: "linear-gradient(0deg, #070b14, #120917, #1f0e1c, #0e1c17, #03080d)", a: "lavaGradient4 29s ease infinite" },
+                { g: "linear-gradient(-30deg, #0f0817, #1c0d12, #0a1a14, #120f26, #06090f)", a: "lavaGradient1 31s ease infinite" },
+                { g: "linear-gradient(120deg, #051412, #10081c, #260b14, #0b1721, #080c12)", a: "lavaGradient2 33s ease infinite" }
+            ];
+            const chosenPreset = presets[Math.floor(Math.random() * presets.length)];
+            document.body.style.background = chosenPreset.g;
+            document.body.style.backgroundSize = "250% 250%";
+            document.body.style.animation = chosenPreset.a;
+
+            const WORKER_URL = "https://laut-mauritius.martinhoelters93.workers.dev/";
+            const COOLDOWN_MS = 5 * 60 * 1000;
+            const ADMIN_STORAGE_KEY = "laut_admin_token";
+
+            const form = document.getElementById("noiseForm");
+            const btn = document.getElementById("submitBtn");
+            const statusMsg = document.getElementById("statusMsg");
+            const statusBadge = document.getElementById("statusBadge");
+            const statusBadgeText = document.getElementById("statusBadgeText");
+            const messageInput = document.getElementById("message");
+            const charCounter = document.getElementById("charCounter");
+            const adminBox = document.getElementById("adminBox");
+            const adminSecretInput = document.getElementById("adminSecret");
+            const rememberTokenCheckbox = document.getElementById("rememberToken");
+            const startTimerBtn = document.getElementById("startTimerBtn");
+            const stopTimerBtn = document.getElementById("stopTimerBtn");
+            const adminStatus = document.getElementById("adminStatus");
+
+            let currentActiveUntil = 0;
+            let isFormActive = false;
+            let cooldownInterval = null;
+
+            const savedToken = localStorage.getItem(ADMIN_STORAGE_KEY);
+            if (savedToken) {
+                adminSecretInput.value = savedToken;
+                rememberTokenCheckbox.checked = true;
             }
 
-            if (cooldownInterval) {
-                clearInterval(cooldownInterval);
-                cooldownInterval = null;
+            rememberTokenCheckbox.addEventListener("change", () => {
+                if (rememberTokenCheckbox.checked && adminSecretInput.value) {
+                    localStorage.setItem(ADMIN_STORAGE_KEY, adminSecretInput.value);
+                } else {
+                    localStorage.removeItem(ADMIN_STORAGE_KEY);
+                }
+            });
+
+            adminSecretInput.addEventListener("input", () => {
+                if (rememberTokenCheckbox.checked) {
+                    localStorage.setItem(ADMIN_STORAGE_KEY, adminSecretInput.value);
+                }
+            });
+
+            function updateCharCounter() {
+                const len = messageInput.value.length;
+                charCounter.textContent = `${len} / 500`;
+                charCounter.classList.toggle("near-limit", len >= 450);
             }
-            return false;
-        }
+            messageInput.addEventListener("input", updateCharCounter);
+            updateCharCounter();
 
-        function applyStateUI(isActive, activeUntil) {
-            isFormActive = isActive;
-            currentActiveUntil = activeUntil || 0;
+            function formatRemaining(ms) {
+                const totalMin = Math.max(1, Math.ceil(ms / 60000));
+                const h = Math.floor(totalMin / 60);
+                const m = totalMin % 60;
+                return h > 0 ? `${h}h ${m}min` : `${m}min`;
+            }
 
-            if (!isActive) {
-                statusBadge.classList.remove("active");
-                statusBadgeText.textContent = "Pausiert";
-                btn.disabled = true;
-                btn.textContent = "Aktuell pausiert";
-                statusMsg.textContent = "Das Formular ist aktuell pausiert.";
-                statusMsg.className = "status muted";
-            } else {
-                statusBadge.classList.add("active");
-                statusBadgeText.textContent = "Erreichbar";
-
-                const inCooldown = updateCooldownUI();
-                if (!inCooldown) {
-                    btn.disabled = false;
-                    btn.textContent = "Anonym senden";
-                    if (!statusMsg.dataset.keepMessage) {
-                        statusMsg.textContent = "";
-                        statusMsg.className = "status";
+            function updateAdminStatusLabel() {
+                if (window.location.hash === "#admin") {
+                    if (isFormActive && currentActiveUntil > Date.now()) {
+                        adminStatus.textContent = `Status: AKTIV (noch ${formatRemaining(currentActiveUntil - Date.now())})`;
+                        adminStatus.className = "status ok";
+                    } else {
+                        adminStatus.textContent = "Status: INAKTIV";
+                        adminStatus.className = "status err";
                     }
                 }
             }
 
-            if (window.location.hash === "#admin") {
-                if (isActive && currentActiveUntil > Date.now()) {
-                    adminStatus.textContent = `Status: AKTIV (noch ${formatRemaining(currentActiveUntil - Date.now())})`;
-                    adminStatus.className = "status ok";
+            function updateAdminVisibility() {
+                adminBox.style.display = window.location.hash === "#admin" ? "block" : "none";
+                updateAdminStatusLabel();
+            }
+            window.addEventListener("hashchange", updateAdminVisibility);
+            updateAdminVisibility();
+
+            function formatCooldownSeconds(ms) {
+                const totalSec = Math.max(1, Math.ceil(ms / 1000));
+                const m = Math.floor(totalSec / 60);
+                const s = String(totalSec % 60).padStart(2, "0");
+                return `${m}:${s}`;
+            }
+
+            function updateCooldownUI() {
+                const lastSent = Number(localStorage.getItem("laut_last_sent") || 0);
+                const remaining = COOLDOWN_MS - (Date.now() - lastSent);
+
+                if (remaining > 0 && isFormActive) {
+                    btn.disabled = true;
+                    btn.textContent = `Wartezeit (${formatCooldownSeconds(remaining)})`;
+                    if (!statusMsg.dataset.keepMessage) {
+                        statusMsg.textContent = `Nächste Nachricht möglich in ${formatCooldownSeconds(remaining)} Min.`;
+                        statusMsg.className = "status muted";
+                    }
+                    if (!cooldownInterval) {
+                        cooldownInterval = setInterval(updateCooldownUI, 1000);
+                    }
+                    return true;
+                }
+
+                if (cooldownInterval) {
+                    clearInterval(cooldownInterval);
+                    cooldownInterval = null;
+                }
+                return false;
+            }
+
+            function applyStateUI(isActive, activeUntil) {
+                isFormActive = isActive;
+                currentActiveUntil = activeUntil || 0;
+
+                if (!isActive) {
+                    statusBadge.classList.remove("active");
+                    statusBadgeText.textContent = "Pausiert";
+                    btn.disabled = true;
+                    btn.textContent = "Aktuell pausiert";
+                    statusMsg.textContent = "Das Formular ist aktuell pausiert.";
+                    statusMsg.className = "status muted";
                 } else {
-                    adminStatus.textContent = "Status: INAKTIV";
-                    adminStatus.className = "status err";
+                    statusBadge.classList.add("active");
+                    statusBadgeText.textContent = "Erreichbar";
+
+                    const inCooldown = updateCooldownUI();
+                    if (!inCooldown) {
+                        btn.disabled = false;
+                        btn.textContent = "Anonym senden";
+                        if (!statusMsg.dataset.keepMessage) {
+                            statusMsg.textContent = "";
+                            statusMsg.className = "status";
+                        }
+                    }
+                }
+
+                updateAdminStatusLabel();
+            }
+
+            async function refreshActiveState() {
+                try {
+                    const r = await fetch(WORKER_URL);
+                    if (!r.ok) throw new Error();
+                    const info = await r.json();
+                    applyStateUI(Boolean(info.active), Number(info.activeUntil || 0));
+                } catch {
+                    statusBadgeText.textContent = "Offline";
                 }
             }
-        }
+            refreshActiveState();
+            setInterval(refreshActiveState, 30000);
 
-        async function refreshActiveState() {
-            try {
-                const r = await fetch(WORKER_URL);
-                const info = await r.json();
-                applyStateUI(Boolean(info.active), Number(info.activeUntil || 0));
-            } catch {
-                statusBadgeText.textContent = "Offline";
-            }
-        }
-        refreshActiveState();
-        setInterval(refreshActiveState, 30000);
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                delete statusMsg.dataset.keepMessage;
+                statusMsg.textContent = "";
+                statusMsg.className = "status";
 
-        form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            delete statusMsg.dataset.keepMessage;
-            statusMsg.textContent = "";
-            statusMsg.className = "status";
-
-            if (updateCooldownUI()) {
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = "Wird gesendet...";
-
-            try {
-                const res = await fetch(WORKER_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        category: document.getElementById("category").value,
-                        message: messageInput.value,
-                        website: document.getElementById("website").value
-                    })
-                });
-
-                if (res.status === 429) {
-                    localStorage.setItem("laut_last_sent", String(Date.now()));
-                    updateCooldownUI();
+                if (updateCooldownUI()) {
                     return;
                 }
 
-                if (!res.ok) throw new Error();
+                btn.disabled = true;
+                btn.textContent = "Wird gesendet...";
 
-                localStorage.setItem("laut_last_sent", String(Date.now()));
-                form.reset();
-                updateCharCounter();
-                statusMsg.dataset.keepMessage = "1";
-                statusMsg.textContent = "Danke! Nachricht ist angekommen, ich kümmere mich darum.";
-                statusMsg.className = "status ok";
-                updateCooldownUI();
-                setTimeout(() => {
-                    delete statusMsg.dataset.keepMessage;
-                    refreshActiveState();
-                }, 5000);
-            } catch {
-                statusMsg.textContent = "Fehler beim Senden. Bitte gleich nochmal versuchen.";
-                statusMsg.classList.add("err");
-                await refreshActiveState();
+                try {
+                    const res = await fetch(WORKER_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            category: document.getElementById("category").value,
+                            message: messageInput.value,
+                            website: document.getElementById("website").value
+                        })
+                    });
+
+                    if (res.status === 429) {
+                        localStorage.setItem("laut_last_sent", String(Date.now()));
+                        updateCooldownUI();
+                        return;
+                    }
+
+                    if (!res.ok) throw new Error();
+
+                    localStorage.setItem("laut_last_sent", String(Date.now()));
+                    form.reset();
+                    updateCharCounter();
+                    statusMsg.dataset.keepMessage = "1";
+                    statusMsg.textContent = "Danke! Nachricht ist angekommen, ich kümmere mich darum.";
+                    statusMsg.className = "status ok";
+                    updateCooldownUI();
+                    setTimeout(() => {
+                        delete statusMsg.dataset.keepMessage;
+                        refreshActiveState();
+                    }, 5000);
+                } catch {
+                    statusMsg.textContent = "Fehler beim Senden. Bitte gleich nochmal versuchen.";
+                    statusMsg.classList.add("err");
+                    await refreshActiveState();
+                }
+            });
+
+            async function sendTimerCommand(hours) {
+                const secret = adminSecretInput.value;
+                if (rememberTokenCheckbox.checked && secret) {
+                    localStorage.setItem(ADMIN_STORAGE_KEY, secret);
+                }
+                adminStatus.textContent = "";
+                adminStatus.className = "status";
+                try {
+                    const r = await fetch(WORKER_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ action: "set_timer", hours, secret })
+                    });
+                    const resData = await r.json();
+                    if (!r.ok) throw new Error();
+                    applyStateUI(Boolean(resData.active), Number(resData.activeUntil || 0));
+                } catch {
+                    adminStatus.textContent = "Token ungültig oder Fehler.";
+                    adminStatus.className = "status err";
+                }
             }
+
+            startTimerBtn.addEventListener("click", () => {
+                const hours = Number(document.getElementById("durationSelect").value);
+                sendTimerCommand(hours);
+            });
+
+            stopTimerBtn.addEventListener("click", () => {
+                sendTimerCommand(0);
+            });
         });
-
-        async function sendTimerCommand(hours) {
-            const secret = adminSecretInput.value;
-            if (rememberTokenCheckbox.checked && secret) {
-                localStorage.setItem(ADMIN_STORAGE_KEY, secret);
-            }
-            adminStatus.textContent = "";
-            adminStatus.className = "status";
-            try {
-                const r = await fetch(WORKER_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ action: "set_timer", hours, secret })
-                });
-                const resData = await r.json();
-                if (!r.ok) throw new Error();
-                applyStateUI(Boolean(resData.active), Number(resData.activeUntil || 0));
-            } catch {
-                adminStatus.textContent = "Token ungültig oder Fehler.";
-                adminStatus.className = "status err";
-            }
-        }
-
-        startTimerBtn.addEventListener("click", () => {
-            const hours = Number(document.getElementById("durationSelect").value);
-            sendTimer
+    </script>
+</body>
+</html>
